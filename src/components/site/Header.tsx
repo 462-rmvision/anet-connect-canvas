@@ -34,7 +34,8 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const solid = scrolled;
+  // Pages without a dark opening band keep the header solid.
+  const solid = scrolled || pathname === "/assinar";
 
   return (
     <header

@@ -19,6 +19,20 @@ export const Route = createFileRoute("/")({
       "A-NET Telecom | Internet Fibra Óptica",
       "Conheça a A-NET Telecom. Soluções de internet e conectividade para sua casa e empresa. Consulte disponibilidade e conheça nossos planos.",
     ),
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "A-NET Telecom",
+          description: "Internet por fibra óptica para casas e empresas.",
+          telephone: "+55 75 99891-2061",
+          email: "a_net@outlook.com.br",
+          sameAs: ["https://www.instagram.com/anettelecom_oficial/"],
+        }),
+      },
+    ],
   }),
   component: Index,
 });
@@ -29,7 +43,7 @@ function Index() {
     <>
       <section className="relative flex min-h-[92svh] items-end overflow-hidden bg-ink text-primary md:items-center">
         <img
-          src={hero.url}
+          src={settings.hero_image || hero.url}
           alt="Família reunida no sofá usando tablet e celular conectados à internet"
           width={1536}
           height={1024}

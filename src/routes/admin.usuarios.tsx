@@ -27,7 +27,7 @@ export const Route = createFileRoute("/admin/usuarios")({
 const ACTIONS: Record<string, string> = { INSERT: "criou", UPDATE: "alterou", DELETE: "excluiu" };
 const ENTITIES: Record<string, string> = {
   plans: "plano", plan_categories: "categoria", banners: "banner", instagram_posts: "publicação", site_settings: "configuração",
-  requests: "solicitação", tickets: "chamado", user_roles: "acesso", invitations: "convite",
+  requests: "solicitação", tickets: "chamado", user_roles: "acesso", invitations: "convite", notices: "comunicado",
 };
 const isRole = (v: string): v is Role => (ROLES as readonly string[]).includes(v);
 

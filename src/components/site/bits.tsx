@@ -105,7 +105,7 @@ export function SectionHeading({
 export function PageHero({ eyebrow, title, text, children }: { eyebrow: string; title: string; text: string; children?: ReactNode }) {
   return (
     <section className="relative overflow-hidden bg-ink pt-32 pb-16 text-primary md:pt-40 md:pb-20">
-      <FiberLines />
+      <FiberLines className="opacity-35" />
       <div className="container-page relative">
         <p className="eyebrow text-primary">{eyebrow}</p>
         <h1 className="hero-rise mt-4 max-w-3xl text-4xl font-extrabold leading-[1.08] text-balance text-ink-foreground md:text-5xl">

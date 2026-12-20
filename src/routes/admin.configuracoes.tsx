@@ -46,6 +46,7 @@ const GROUPS: { title: string; text: string; fields: (DialogField & { name: Sett
     fields: [
       { name: "hero_title", label: "Título da abertura" },
       { name: "hero_subtitle", label: "Subtítulo da abertura", type: "textarea" },
+      { name: "hero_image", label: "Foto da abertura", type: "image", hint: "Vazio: o site usa a foto padrão da família. Prefira imagens horizontais." },
       { name: "accent_color", label: "Cor complementar", hint: "Código da cor, como #FF6A00." },
       { name: "customer_portal_url", label: "Endereço do portal do assinante", hint: "Link do sistema de assinantes (https://...). Vazio: a Área do Cliente informa que o acesso online está em implantação." },
     ],

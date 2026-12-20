@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Bell, CalendarClock, CircleUserRound, ExternalLink, FileText, LifeBuoy, PlugZap, Receipt, Wifi } from "lucide-react";
+import { CalendarClock, CircleUserRound, ExternalLink, FileText, LifeBuoy, PlugZap, Receipt, Wifi } from "lucide-react";
 
 import { PageHero, SectionHeading, WhatsAppIcon } from "@/components/site/bits";
 import { Button } from "@/components/ui/button";
 import { useSite } from "@/hooks/use-site";
+import { formatDateTime } from "@/lib/format";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/area-do-cliente")({
@@ -22,11 +23,10 @@ const PORTAL_ITEMS = [
   { icon: Receipt, label: "Faturas" },
   { icon: FileText, label: "Segunda via" },
   { icon: CalendarClock, label: "Vencimentos" },
-  { icon: Bell, label: "Comunicados" },
 ];
 
 function Page() {
-  const { settings, wa } = useSite();
+  const { settings, wa, notices } = useSite();
   const portal = settings.customer_portal_url;
   return (
     <>
@@ -99,6 +99,25 @@ function Page() {
               <Link to="/atendimento" hash="acompanhar">ACOMPANHAR ATENDIMENTO</Link>
             </Button>
           </div>
+        </div>
+      </section>
+
+      <section className="bg-muted">
+        <div className="container-page py-16 md:py-24">
+          <SectionHeading eyebrow="Comunicados" title="Avisos para clientes" />
+          {notices.length === 0 ? (
+            <p className="mt-6 rounded-2xl bg-card p-6 text-sm text-muted-foreground">Nenhum comunicado no momento.</p>
+          ) : (
+            <ul className="mt-8 grid gap-4 md:grid-cols-2">
+              {notices.map((n) => (
+                <li key={n.id} className="rounded-2xl bg-card p-6 shadow-soft">
+                  <p className="text-xs font-semibold text-muted-foreground">{formatDateTime(n.created_at)}</p>
+                  <h3 className="mt-2 text-lg font-bold">{n.title}</h3>
+                  {n.body && <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{n.body}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
     </>

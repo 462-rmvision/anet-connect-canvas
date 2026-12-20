@@ -8,7 +8,7 @@ import { bool, ConfirmDelete, FormDialog, PageTitle, RequireRole, str, type Dial
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import type { Banner, InstagramPost } from "@/lib/site-data";
+import type { Banner, InstagramPost, Notice } from "@/lib/site-data";
 
 export const Route = createFileRoute("/admin/conteudo")({
   component: () => (
@@ -34,6 +34,11 @@ const POST_FIELDS: DialogField[] = [
   { name: "sort_order", label: "Ordem de exibição" },
   { name: "active", label: "Exibir no site", type: "switch" },
 ];
+const NOTICE_FIELDS: DialogField[] = [
+  { name: "title", label: "Título" },
+  { name: "body", label: "Texto", type: "textarea" },
+  { name: "active", label: "Exibir no site", type: "switch" },
+];
 const validLink = (s: string) => s === "" || s.startsWith("/") || s.startsWith("https://");
 
 function Page() {
@@ -41,23 +46,26 @@ function Page() {
   const router = useRouter();
   const [banner, setBanner] = useState<Banner | "new" | null>(null);
   const [post, setPost] = useState<InstagramPost | "new" | null>(null);
+  const [notice, setNotice] = useState<Notice | "new" | null>(null);
   const data = useQuery({
     queryKey: ["admin", "content"],
     queryFn: async () => {
-      const [b, p] = await Promise.all([
+      const [b, p, n] = await Promise.all([
         supabase.from("banners").select("*").order("sort_order"),
         supabase.from("instagram_posts").select("*").order("sort_order"),
+        supabase.from("notices").select("*").order("created_at", { ascending: false }).limit(50),
       ]);
       if (b.error) throw b.error;
       if (p.error) throw p.error;
-      return { banners: b.data, posts: p.data };
+      if (n.error) throw n.error;
+      return { banners: b.data, posts: p.data, notices: n.data };
     },
   });
   const refresh = async () => {
     await qc.invalidateQueries({ queryKey: ["admin"] });
     await router.invalidate();
   };
-  const remove = async (table: "banners" | "instagram_posts", id: string) => {
+  const remove = async (table: "banners" | "instagram_posts" | "notices", id: string) => {
     const { error } = await supabase.from(table).delete().eq("id", id);
     if (error) return void toast.error("Não foi possível excluir.");
     toast.success("Excluído.");
@@ -76,6 +84,13 @@ function Page() {
     const row = { post_url: str(v, "post_url"), caption: str(v, "caption"), image_url: str(v, "image_url"), sort_order: Number(str(v, "sort_order")) || 0, active: bool(v, "active") };
     const { error } = post && post !== "new" ? await supabase.from("instagram_posts").update(row).eq("id", post.id) : await supabase.from("instagram_posts").insert(row);
     if (error) throw new Error("Não foi possível salvar a publicação.");
+    await refresh();
+  };
+  const saveNotice = async (v: Values) => {
+    if (!str(v, "title")) throw new Error("Informe o título.");
+    const data = { title: str(v, "title"), body: str(v, "body"), active: bool(v, "active") };
+    const { error } = notice && notice !== "new" ? await supabase.from("notices").update(data).eq("id", notice.id) : await supabase.from("notices").insert(data);
+    if (error) throw new Error("Não foi possível salvar o comunicado.");
     await refresh();
   };
   const row = (key: string, img: string, title: string, sub: string, active: boolean, onEdit: () => void, onDelete: () => void) => (
@@ -118,6 +133,25 @@ function Page() {
         </ul>
       </section>
 
+      <section className="mt-6 rounded-2xl bg-card p-5 shadow-soft">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold">Comunicados</h2>
+          <Button size="sm" onClick={() => setNotice("new")}><Plus /> Novo comunicado</Button>
+        </div>
+        <p className="mt-1 text-sm text-muted-foreground">Avisos exibidos na Área do Cliente (os cinco mais recentes).</p>
+        <ul className="mt-2 divide-y">
+          {(data.data?.notices ?? []).map((n) => row(n.id, "", n.title, n.body, n.active, () => setNotice(n), () => void remove("notices", n.id)))}
+        </ul>
+      </section>
+
+      <FormDialog
+        open={notice !== null}
+        onOpenChange={(o) => !o && setNotice(null)}
+        title={notice === "new" ? "Novo comunicado" : "Editar comunicado"}
+        fields={NOTICE_FIELDS}
+        initial={notice && notice !== "new" ? { title: notice.title, body: notice.body, active: notice.active } : { title: "", body: "", active: true }}
+        onSave={saveNotice}
+      />
       <FormDialog
         open={banner !== null}
         onOpenChange={(o) => !o && setBanner(null)}

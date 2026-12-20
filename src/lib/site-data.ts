@@ -6,6 +6,7 @@ export type Plan = Tables["plans"]["Row"];
 export type PlanCategory = Tables["plan_categories"]["Row"];
 export type Banner = Tables["banners"]["Row"];
 export type InstagramPost = Tables["instagram_posts"]["Row"];
+export type Notice = Tables["notices"]["Row"];
 
 export const SETTING_DEFAULTS = {
   phone: "(75) 99891-2061",
@@ -23,6 +24,7 @@ export const SETTING_DEFAULTS = {
   about_commitment: "",
   footer_description: "",
   accent_color: "#FF6A00",
+  hero_image: "",
 };
 export type SettingKey = keyof typeof SETTING_DEFAULTS;
 export type Settings = Record<SettingKey, string>;
@@ -33,6 +35,7 @@ export type SiteData = {
   plans: Plan[];
   banners: Banner[];
   posts: InstagramPost[];
+  notices: Notice[];
 };
 
 const isSettingKey = (k: string): k is SettingKey => k in SETTING_DEFAULTS;
@@ -40,7 +43,7 @@ const isSettingKey = (k: string): k is SettingKey => k in SETTING_DEFAULTS;
 export async function fetchSiteData(): Promise<SiteData> {
   const settings: Settings = { ...SETTING_DEFAULTS };
   try {
-    const [s, c, p, b, i] = await Promise.all([
+    const [s, c, p, b, i, n] = await Promise.all([
       supabase.from("site_settings").select("key, value"),
       supabase.from("plan_categories").select("*").eq("active", true).order("sort_order"),
       supabase
@@ -56,6 +59,12 @@ export async function fetchSiteData(): Promise<SiteData> {
         .eq("active", true)
         .order("sort_order")
         .limit(6),
+      supabase
+        .from("notices")
+        .select("*")
+        .eq("active", true)
+        .order("created_at", { ascending: false })
+        .limit(5),
     ]);
     for (const row of s.data ?? []) {
       if (isSettingKey(row.key)) settings[row.key] = row.value;
@@ -66,9 +75,10 @@ export async function fetchSiteData(): Promise<SiteData> {
       plans: p.data ?? [],
       banners: b.data ?? [],
       posts: i.data ?? [],
+      notices: n.data ?? [],
     };
   } catch (error) {
     console.error("Failed to load site data", error);
-    return { settings, categories: [], plans: [], banners: [], posts: [] };
+    return { settings, categories: [], plans: [], banners: [], posts: [], notices: [] };
   }
 }
