@@ -1,0 +1,4 @@
+create policy "site_media_admin_select" on storage.objects for select to authenticated using (bucket_id = 'site-media' and (select public.has_role((select auth.uid()), 'admin')));
+create policy "site_media_admin_insert" on storage.objects for insert to authenticated with check (bucket_id = 'site-media' and (select public.has_role((select auth.uid()), 'admin')));
+create policy "site_media_admin_update" on storage.objects for update to authenticated using (bucket_id = 'site-media' and (select public.has_role((select auth.uid()), 'admin'))) with check (bucket_id = 'site-media' and (select public.has_role((select auth.uid()), 'admin')));
+create policy "site_media_admin_delete" on storage.objects for delete to authenticated using (bucket_id = 'site-media' and (select public.has_role((select auth.uid()), 'admin')));
