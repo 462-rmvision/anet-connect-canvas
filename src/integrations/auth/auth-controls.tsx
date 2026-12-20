@@ -65,7 +65,7 @@ export function SignInButtons({
           settle(lovable.auth.signIn(options));
         }}
       >
-        Sign in
+        Entrar
       </button>
       {showSignUp && (
         <button
@@ -75,7 +75,7 @@ export function SignInButtons({
             settle(lovable.auth.signUp(options));
           }}
         >
-          Create account
+          Criar conta
         </button>
       )}
       {error !== null && (
@@ -109,7 +109,7 @@ export function AccountControls({
     <div className={className}>
       {user.image && <img src={user.image} alt="" className="size-8 rounded-full object-cover" />}
       <span className="max-w-48 truncate text-sm font-medium">
-        {user.name || user.email || "Signed in"}
+        {user.name || user.email || "Conectado"}
       </span>
       <button
         type="button"
@@ -119,7 +119,7 @@ export function AccountControls({
           setError(result.error?.message ?? null);
         }}
       >
-        Manage account
+        Minha conta
       </button>
       <button
         type="button"
@@ -128,7 +128,7 @@ export function AccountControls({
           settle(lovable.auth.signOut({ callbackURL: "/" }));
         }}
       >
-        Sign out
+        Sair
       </button>
       {error !== null && (
         <p role="alert" className="w-full text-sm text-destructive">

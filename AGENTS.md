@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Public site data (settings, plans, banners, posts) loads once in the root loader and is read with `useSite()`; why: one source for header, footer and pages.
+- Public forms write through server functions in `src/lib/forms.functions.ts` with the service client and then call `notifyOwner`; why: visitors have no table access under RLS.
+- Admin pages read and write with the browser Cloud client under RLS, gated by `user_roles` (`admin`, `comercial`, `suporte`) via `has_role`/`has_any_role`; why: the database enforces permissions, the UI only hides.
+- Admin-uploaded images go to the private `site-media` bucket and are served by `/api/public/media/$`; why: the workspace blocks public buckets.
+- Staff roles are granted only by migration/SQL or by the invitation hook in `src/integrations/auth/auth.server.ts`; why: no self-promotion path.
