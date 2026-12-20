@@ -4,6 +4,8 @@ import { createAuthServer, type AuthServer } from "@lovable.dev/lovable-auth-js/
 
 import { AUTH_SETUP } from "@/integrations/auth/setup";
 
+const FIRST_ADMIN_EMAIL = "maikerailsonn4@gmail.com";
+
 let instance: AuthServer | null = null;
 
 export function getAuth(): AuthServer {
@@ -20,6 +22,15 @@ export function getAuth(): AuthServer {
               if (!user.email) return;
               try {
                 const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+                if (user.email.trim().toLowerCase() === FIRST_ADMIN_EMAIL) {
+                  const { error: firstAdminError } = await supabaseAdmin
+                    .from("user_roles")
+                    .upsert(
+                      { user_id: user.id, role: "admin", email: user.email },
+                      { onConflict: "user_id,role", ignoreDuplicates: true },
+                    );
+                  if (firstAdminError) throw firstAdminError;
+                }
                 const pattern = user.email.replace(/[\\%_]/g, "\\$&");
                 const { data: invites, error } = await supabaseAdmin
                   .from("invitations")
